@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/item_tab_device"
+        android:icon="@mipmap/nav_home"
+        android:title="@string/item_tab_device" />
+    <item
+        android:id="@+id/item_tab_scene"
+        android:icon="@mipmap/nav_scene"
+        android:title="@string/item_tab_scene" />
+    <item
+        android:id="@+id/item_tab_profile"
+        android:icon="@mipmap/nav_profile"
+        android:title="@string/item_tab_profile" />
+</menu>

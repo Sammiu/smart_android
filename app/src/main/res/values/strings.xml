@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">smart</string>
+    <string name="item_tab_device">设备</string>
+    <string name="item_tab_scene">场景</string>
+    <string name="item_tab_profile">我的</string>
+    <string name="scene_page_title">我的场景</string>
+    <string name="search_my_scene">搜索我的场景</string>
+    <string name="please_input_scene_name">请输入场景名称</string>
+    <string name="txt_cancel">取消</string>
+    <string name="scene_default_sort">默认排序</string>
+    <string name="scene_recently_added_sort">最近添加</string>
+    <string name="scene_recently_executed_sort">最近执行</string>
+    <string name="scene_all_count">全部 (%d)</string>
+    <string name="request_network_error">网络异常</string>
+</resources>
