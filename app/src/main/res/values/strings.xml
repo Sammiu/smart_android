@@ -12,4 +12,17 @@
     <string name="scene_recently_executed_sort">最近执行</string>
     <string name="scene_all_count">全部 (%d)</string>
     <string name="request_network_error">网络异常</string>
+    <string name="switch_button_content_description">这是一个开关按钮</string>
+    <string name="power_on">已开启</string>
+    <string name="power_off">已关闭</string>
+    <string name="temperature">温度</string>
+    <string name="mode_auto">自动</string>
+    <string name="mode_cooling">制冷</string>
+    <string name="mode_dehumidify">抽湿</string>
+    <string name="mode_heating">制热</string>
+    <string name="mode_fan">通风</string>
+    <string name="fan_speed_auto">自动</string>
+    <string name="fan_speed_low">低风</string>
+    <string name="fan_speed_middle">中风</string>
+    <string name="fan_speed_high">高风</string>
 </resources>

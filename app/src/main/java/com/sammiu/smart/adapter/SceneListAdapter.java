@@ -95,7 +95,6 @@ public class SceneListAdapter extends RecyclerView.Adapter<SceneListAdapter.View
             @Override
             public void onClick(View v) {
                 int pos = holder.getBindingAdapterPosition();
-                Log.i(TAG, String.valueOf(pos));
                 if (!executingSet.contains(pos)) {
                     executingSet.add(pos);
                     animateCard(v, pos);

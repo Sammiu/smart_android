@@ -25,6 +25,11 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:theme="@style/Theme.Dally"
+            android:name=".activity.SCAirConditionerActivity"
+            android:windowSoftInputMode="adjustPan" />
+
     </application>
 
 </manifest>

@@ -13,4 +13,6 @@
     <color name="black_666">#666666</color>
     <color name="black_999">#999999</color>
     <color name="blue_4096ff">#4096ff</color>
+
+    <color name="primaryColor">#5096ff</color>
 </resources>

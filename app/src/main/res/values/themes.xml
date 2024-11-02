@@ -16,7 +16,10 @@
 
     <style name="Theme.SmartHome" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:windowTranslucentStatus">true</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">false</item>
         <item name="android:statusBarColor">@color/transparent</item>
+    </style>
+
+    <style name="Theme.Dally" parent="Theme.MaterialComponents.DayNight.NoActionBar.Bridge">
     </style>
 </resources>

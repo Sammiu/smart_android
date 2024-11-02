@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#90dbdbdb" />
+    <corners android:radius="32dp"/> <!-- 设置为50%以保持圆形 -->
+    <stroke
+        android:width="0dp"
+        android:color="@color/transparent" />
+</shape>

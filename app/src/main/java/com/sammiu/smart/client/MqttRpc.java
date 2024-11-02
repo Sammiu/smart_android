@@ -40,9 +40,8 @@ public class MqttRpc {
         }
     }
 
-    public static void subscribe() {
+    public static void subscribe(MqttAsyncClient client) {
         try {
-            MqttAsyncClient client = Mqtt.getIns().getAsyncClient();
             String clientId = client.getClientId();
             RESPONSE_TOPIC = generateResponseTopic(clientId);
             client.subscribe(RESPONSE_TOPIC, 1);
