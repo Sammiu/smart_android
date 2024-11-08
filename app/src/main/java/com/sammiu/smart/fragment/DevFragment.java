@@ -6,11 +6,9 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CompoundButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,13 +18,14 @@ import com.google.android.flexbox.FlexDirection;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.android.flexbox.JustifyContent;
 import com.sammiu.smart.R;
-import com.sammiu.smart.activity.SCAirConditionerActivity;
+import com.sammiu.smart.activity.BaseActivity;
+import com.sammiu.smart.activity.SCtrlAirConditionerActivity;
+import com.sammiu.smart.activity.SCtrlTelevisionActivity;
 import com.sammiu.smart.adapter.DeviceListAdapter;
-import com.sammiu.smart.adapter.SceneListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
+import com.sammiu.smart.constants.Constants;
 import com.sammiu.smart.model.DeviceModel;
-import com.sammiu.smart.model.SceneModel;
 import com.sammiu.smart.utils.ToastTool;
 import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
@@ -74,7 +73,8 @@ public class DevFragment extends Fragment {
         deviceListAdapter.setOnClickListener(new DeviceListAdapter.OnClickListener() {
             @Override
             public void onClickCardItem(DeviceModel item, int position) {
-                Intent intent = new Intent(requireContext(), SCAirConditionerActivity.class);
+                Class<?> clz = getTargetActivityClz(item.getCategoryKey());
+                Intent intent = new Intent(requireContext(), clz);
                 intent.putExtra("id", item.getId());
                 intent.putExtra("title", item.getName());
                 intent.putExtra("specs", JSON.toJSONString(item.getSpecs()));
@@ -107,6 +107,17 @@ public class DevFragment extends Fragment {
                 loadDeviceAsync();
             }
         });
+    }
+
+    private Class<?> getTargetActivityClz(String categoryKey) {
+        switch (categoryKey) {
+            case Constants.SMART_AIR_CONDITIONER:
+                return SCtrlAirConditionerActivity.class;
+            case Constants.SMART_TELEVISION:
+                return SCtrlTelevisionActivity.class;
+            default:
+                return BaseActivity.class;
+        }
     }
 
     private void loadDeviceAsync() {

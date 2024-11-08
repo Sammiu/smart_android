@@ -26,4 +26,12 @@
     <string name="fan_speed_low">低风</string>
     <string name="fan_speed_middle">中风</string>
     <string name="fan_speed_high">高风</string>
+    <string name="btn_signal_source">信号源</string>
+    <string name="power">电源</string>
+    <string name="setting">设置</string>
+    <string name="btn_return">返回</string>
+    <string name="btn_home">主页</string>
+    <string name="btn_menu">菜单</string>
+    <string name="btn_volume_plus">音量加</string>
+    <string name="btn_volume_minus">音量減</string>
 </resources>

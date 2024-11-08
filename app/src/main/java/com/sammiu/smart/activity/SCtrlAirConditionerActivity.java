@@ -38,9 +38,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-public class SCAirConditionerActivity extends BaseActivity {
+public class SCtrlAirConditionerActivity extends SCtrlBaseActivity {
 
-    private final String TAG = SCAirConditionerActivity.class.getSimpleName();
+    private final String TAG = SCtrlAirConditionerActivity.class.getSimpleName();
     private final String POWER = "switch";
     private final String MODE = "mode";
     private final String FAN = "fanSpeed";
@@ -48,15 +48,12 @@ public class SCAirConditionerActivity extends BaseActivity {
 
     private Map<String, Integer> modeNameMap;
     private Map<String, Integer> fanSpeedNameMap;
-    private Map<String, Map<String, String>> specs;
-    private int devId;
     private int minTemperature;
     private int maxTemperature;
     private int temperature;
     private int modeIndex;
     private int fanSpeedIndex;
 
-    private final Map<String, String> emptyMap = Map.of();
     private List<Pair<String, String>> modes;
     private List<Pair<String, String>> fanSpeeds;
 
@@ -70,10 +67,10 @@ public class SCAirConditionerActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        setContentView(R.layout.activity_sc_air_conditioner);
+        setContentView(R.layout.activity_sctrl_air_conditioner);
         setFullscreen(true, false);
         initData();
-        initToolbar();
+        initToolbar(getIntent().getStringExtra("title"));
         setStatusBarColor();
         initSliderView();
         bindView();
@@ -114,50 +111,6 @@ public class SCAirConditionerActivity extends BaseActivity {
         Map<String, String> fanSpeedSpec = specs.getOrDefault(FAN, emptyMap);
         modes = mapToPair(modeSpec);
         fanSpeeds = mapToPair(fanSpeedSpec);
-    }
-
-    private void setStatusBarColor() {
-        Window window = getWindow();
-
-        // 清除半透明状态栏的标志，确保状态栏颜色可自定义
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
-        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        window.setStatusBarColor(getResources().getColor(R.color.primaryColor));
-
-        // 设置白色状态栏文字
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-
-        // Android 14 特殊处理
-        if (Build.VERSION.SDK_INT >= 34) {
-            window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);  // 避免背景叠加问题
-            window.setDecorFitsSystemWindows(true);  // 确保内容适配窗口
-        }
-    }
-
-    private void initToolbar() {
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-
-        ActionBar actionBar = getSupportActionBar();
-        Objects.requireNonNull(actionBar).setDisplayShowTitleEnabled(false);
-
-        int dimen = getResources().getDimensionPixelSize(R.dimen.text_large_size);
-        TextView title = findViewById(R.id.toolbar_title);
-        title.setTextColor(getColor(R.color.white));
-        title.setText(getIntent().getStringExtra("title"));
-        title.setTextSize(TypedValue.COMPLEX_UNIT_PX, dimen);
-
-        Drawable upArrow = AppCompatResources.getDrawable(this, androidx.appcompat.R.drawable.abc_ic_ab_back_material);
-        upArrow.setColorFilter(getColor(R.color.white), PorterDuff.Mode.SRC_ATOP);
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeAsUpIndicator(upArrow);  // 应用图标和颜色
-
-        toolbar.setNavigationOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
     }
 
     private void initSliderView() {
@@ -268,15 +221,5 @@ public class SCAirConditionerActivity extends BaseActivity {
         }
         ctlParams.setProps(props);
         return ctlParams;
-    }
-
-    private List<Pair<String, String>> mapToPair(Map<String, String> modeMap) {
-        List<Pair<String, String>> pairs = new ArrayList<>();
-        if (modeMap != null) {
-            for (Map.Entry<String, String> entry : modeMap.entrySet()) {
-                pairs.add(Pair.create(entry.getKey(), entry.getValue()));
-            }
-        }
-        return pairs;
     }
 }

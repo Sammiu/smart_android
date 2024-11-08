@@ -27,7 +27,12 @@
 
         <activity
             android:theme="@style/Theme.Dally"
-            android:name=".activity.SCAirConditionerActivity"
+            android:name=".activity.SCtrlAirConditionerActivity"
+            android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:theme="@style/Theme.Dally"
+            android:name=".activity.SCtrlTelevisionActivity"
             android:windowSoftInputMode="adjustPan" />
 
     </application>

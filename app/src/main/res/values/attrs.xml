@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="ControlPadView">
+        <attr name="innerActiveColor" format="color" />
+        <attr name="innerColor" format="color" />
+        <attr name="innerStrokeWidth" format="dimension" />
+        <attr name="outerActiveColor" format="color" />
+        <attr name="outerColor" format="color" />
+        <attr name="outerStrokeWidth" format="dimension" />
+        <attr name="centerIcon" format="reference" />
+        <attr name="leftIcon" format="reference" />
+        <attr name="upIcon" format="reference" />
+        <attr name="rightIcon" format="reference" />
+        <attr name="downIcon" format="reference" />
+    </declare-styleable>
+</resources>
