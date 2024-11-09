@@ -20,6 +20,7 @@ import com.google.android.flexbox.JustifyContent;
 import com.sammiu.smart.R;
 import com.sammiu.smart.activity.BaseActivity;
 import com.sammiu.smart.activity.SCtrlAirConditionerActivity;
+import com.sammiu.smart.activity.SCtrlSetTopBoxActivity;
 import com.sammiu.smart.activity.SCtrlTelevisionActivity;
 import com.sammiu.smart.adapter.DeviceListAdapter;
 import com.sammiu.smart.client.MqttRpc;
@@ -115,6 +116,8 @@ public class DevFragment extends Fragment {
                 return SCtrlAirConditionerActivity.class;
             case Constants.SMART_TELEVISION:
                 return SCtrlTelevisionActivity.class;
+            case Constants.SMART_SET_TOP_BOX:
+                return SCtrlSetTopBoxActivity.class;
             default:
                 return BaseActivity.class;
         }

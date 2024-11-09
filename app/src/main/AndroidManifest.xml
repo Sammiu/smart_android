@@ -26,13 +26,18 @@
         </activity>
 
         <activity
-            android:theme="@style/Theme.Dally"
             android:name=".activity.SCtrlAirConditionerActivity"
+            android:theme="@style/Theme.Dally"
             android:windowSoftInputMode="adjustPan" />
 
         <activity
-            android:theme="@style/Theme.Dally"
             android:name=".activity.SCtrlTelevisionActivity"
+            android:theme="@style/Theme.Dally"
+            android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:name=".activity.SCtrlSetTopBoxActivity"
+            android:theme="@style/Theme.Dally"
             android:windowSoftInputMode="adjustPan" />
 
     </application>

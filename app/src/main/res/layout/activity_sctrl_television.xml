@@ -28,7 +28,7 @@
         android:layout_width="150dp"
         android:layout_height="150dp"
         android:layout_marginTop="20dp"
-        android:src="@mipmap/large_television_conditioner"
+        android:src="@mipmap/large_smart_television"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
@@ -54,41 +54,26 @@
 
             <Button
                 android:id="@+id/btn_power"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/selector_remote_ctrl"
+                style="@style/RemoteCtrlButton"
+                android:layout_marginEnd="30dp"
                 android:text="@string/power"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
                 app:layout_constraintEnd_toStartOf="@id/btn_signal_source"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
 
             <Button
                 android:id="@+id/btn_signal_source"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/selector_remote_ctrl"
+                style="@style/RemoteCtrlButton"
                 android:text="@string/btn_signal_source"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <Button
                 android:id="@+id/btn_setting"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/selector_remote_ctrl"
+                style="@style/RemoteCtrlButton"
+                android:layout_marginStart="30dp"
                 android:text="@string/setting"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
-                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/btn_signal_source"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -107,44 +92,29 @@
 
             <Button
                 android:id="@+id/btn_return"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                style="@style/RemoteCtrlButton"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/selector_remote_ctrl"
+                android:layout_marginEnd="30dp"
                 android:text="@string/btn_return"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
                 app:layout_constraintEnd_toStartOf="@id/btn_home"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/ctrl_pad_view" />
 
 
             <Button
                 android:id="@+id/btn_home"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                style="@style/RemoteCtrlButton"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/selector_remote_ctrl"
                 android:text="@string/btn_home"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/ctrl_pad_view" />
 
             <Button
                 android:id="@+id/btn_menu"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                style="@style/RemoteCtrlButton"
+                android:layout_marginStart="30dp"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/selector_remote_ctrl"
                 android:text="@string/btn_menu"
-                android:textColor="@color/black_666"
-                android:textSize="@dimen/text_l_small_size"
-                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/btn_home"
                 app:layout_constraintTop_toBottomOf="@id/ctrl_pad_view" />
 
@@ -161,7 +131,7 @@
                 <Button
                     android:id="@+id/btn_volume_minus"
                     style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="100dp"
+                    android:layout_width="90dp"
                     android:layout_height="30dp"
                     android:background="@drawable/selector_volume_minus"
                     android:text="@string/btn_volume_minus"
@@ -171,7 +141,7 @@
                 <Button
                     android:id="@+id/btn_volume_plus"
                     style="?android:attr/borderlessButtonStyle"
-                    android:layout_width="100dp"
+                    android:layout_width="90dp"
                     android:layout_height="30dp"
                     android:background="@drawable/selector_volume_plus"
                     android:text="@string/btn_volume_plus"
