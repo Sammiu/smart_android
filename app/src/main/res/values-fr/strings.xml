@@ -49,4 +49,9 @@
     <string name="btn_mute">静音</string>
     <string name="plus">+</string>
     <string name="minus">-</string>
+    <string name="btn_idle">待机</string>
+    <string name="btn_airflow">风类</string>
+    <string name="btn_on_speed">开/风速</string>
+    <string name="btn_timer">定时</string>
+    <string name="btn_shake">摇头</string>
 </resources>

@@ -22,6 +22,7 @@ import com.sammiu.smart.activity.BaseActivity;
 import com.sammiu.smart.activity.SCtrlAirConditionerActivity;
 import com.sammiu.smart.activity.SCtrlSetTopBoxActivity;
 import com.sammiu.smart.activity.SCtrlTelevisionActivity;
+import com.sammiu.smart.activity.SmartCtrlFanActivity;
 import com.sammiu.smart.adapter.DeviceListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
@@ -118,6 +119,8 @@ public class DevFragment extends Fragment {
                 return SCtrlTelevisionActivity.class;
             case Constants.SMART_SET_TOP_BOX:
                 return SCtrlSetTopBoxActivity.class;
+            case Constants.SMART_FAN:
+                return SmartCtrlFanActivity.class;
             default:
                 return BaseActivity.class;
         }

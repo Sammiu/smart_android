@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#ebebeb">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@color/primaryColor"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/toolbar_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textColor="@color/black_666"
+            android:textSize="@dimen/text_large_size" />
+    </androidx.appcompat.widget.Toolbar>
+
+    <ImageView
+        android:id="@+id/icon_view"
+        android:layout_width="150dp"
+        android:layout_height="150dp"
+        android:layout_marginTop="20dp"
+        android:src="@mipmap/large_smart_fan"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/top"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/background_ctl_cell"
+        android:paddingTop="15dp"
+        android:paddingBottom="15dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/icon_view">
+
+        <Button
+            android:id="@+id/btn_airflow"
+            style="@style/RemoteCtrlButton"
+            android:layout_marginEnd="12dp"
+            android:text="@string/btn_airflow"
+            app:layout_constraintEnd_toStartOf="@id/btn_idle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <Button
+            android:id="@+id/btn_idle"
+            style="@style/RemoteCtrlButton"
+            android:layout_marginTop="6dp"
+            android:text="@string/btn_idle"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btn_airflow" />
+
+        <Button
+            android:id="@+id/btn_on_speed"
+            style="@style/RemoteCtrlButton"
+            android:layout_marginStart="12dp"
+            android:text="@string/btn_on_speed"
+            app:layout_constraintStart_toEndOf="@id/btn_idle"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <Button
+            android:id="@+id/btn_timer"
+            style="@style/RemoteCtrlButton"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="12dp"
+            android:text="@string/btn_timer"
+            app:layout_constraintEnd_toStartOf="@id/btn_idle"
+            app:layout_constraintTop_toBottomOf="@id/btn_idle" />
+
+
+        <Button
+            android:id="@+id/btn_shake"
+            style="@style/RemoteCtrlButton"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="6dp"
+            android:text="@string/btn_shake"
+            app:layout_constraintStart_toEndOf="@id/btn_idle"
+            app:layout_constraintTop_toBottomOf="@id/btn_idle" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
