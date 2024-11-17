@@ -1,24 +1,15 @@
 package com.sammiu.smart.activity;
 
 import android.content.Intent;
-import android.graphics.PorterDuff;
-import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
-import android.util.TypedValue;
 import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.content.res.AppCompatResources;
-import androidx.appcompat.widget.Toolbar;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
@@ -32,7 +23,6 @@ import com.sammiu.smart.model.SmartHomeCtlParams;
 import com.sammiu.smart.utils.MapUtil;
 import com.sammiu.smart.utils.ToastTool;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,7 +113,7 @@ public class SCtrlAirConditionerActivity extends SCtrlBaseActivity {
             @Override
             public void onValueChange(@NonNull Slider slider, float value, boolean fromUser) {
                 if (fromUser && btnSwitch.isSelected()) {
-                  temperature = (int) value;
+                    temperature = (int) value;
                     ctlDeviceAsync(getCtlParams(true));
                 }
             }
@@ -187,7 +177,7 @@ public class SCtrlAirConditionerActivity extends SCtrlBaseActivity {
         new Thread(() -> {
             try {
                 MqttRpc rpc = new MqttRpc();
-                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithObject("request/math/device/execute", JSON.toJSONString(ctlParams));
+                rpc.requestWithObject("request/math/device/execute", JSON.toJSONString(ctlParams));
             } catch (Exception exception) {
                 if (!isDestroyed()) {
                     runOnUiThread(() -> ToastTool.showToast(this, getString(R.string.request_network_error)));

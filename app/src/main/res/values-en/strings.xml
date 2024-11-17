@@ -54,4 +54,9 @@
     <string name="btn_on_speed">开/风速</string>
     <string name="btn_timer">定时</string>
     <string name="btn_shake">摇头</string>
+    <string name="scene_exec_log">执行日志</string>
+    <string name="manual_execute_success">手动-执行成功</string>
+    <string name="auto_execute_success">自动-执行成功</string>
+    <string name="auto_execute_failure">自动-执行失败</string>
+    <string name="manual_execute_failure">手动-执行失败</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.sammiu.smart.fragment;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Editable;
@@ -28,6 +29,7 @@ import com.google.android.flexbox.FlexDirection;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.android.flexbox.JustifyContent;
 import com.sammiu.smart.R;
+import com.sammiu.smart.activity.SceneExecLogActivity;
 import com.sammiu.smart.adapter.SceneListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
@@ -86,6 +88,7 @@ public class SceneFragment extends Fragment {
     }
 
     private void initView() {
+        mRootView.findViewById(R.id.btn_menu).setOnClickListener(this::onclick);
         mRootView.findViewById(R.id.search_icon).setOnClickListener(this::onclick);
         mRootView.findViewById(R.id.btn_sort).setOnClickListener(this::onclick);
         mToolBar = mRootView.findViewById(R.id.toolbar);
@@ -313,8 +316,7 @@ public class SceneFragment extends Fragment {
     private void finishFirstLoad() {
         if (isAdded()) {
             getActivity().runOnUiThread(() -> {
-                loadingView.stop();
-                loadingView.setVisibility(View.GONE);
+                loadingView.stopAndHide();
                 mRootView.findViewById(R.id.search_container).setVisibility(View.VISIBLE);
                 mToolBar.setVisibility(View.VISIBLE);
                 swipeRefreshLayout.setVisibility(View.VISIBLE);
@@ -361,6 +363,8 @@ public class SceneFragment extends Fragment {
             showSortPopupWindow(view);
         } else if (sourceId == R.id.overlay_view && sceneSortPopupWindow != null) {
             sceneSortPopupWindow.dismiss();
+        } else if (sourceId == R.id.btn_menu) {
+            startActivity(new Intent(getContext(), SceneExecLogActivity.class));
         }
     }
 

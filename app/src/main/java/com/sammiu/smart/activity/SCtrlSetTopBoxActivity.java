@@ -151,7 +151,7 @@ public class SCtrlSetTopBoxActivity extends SCtrlBaseActivity {
             try {
                 SmartHomeCtlParams ctlParams = getCtlParams(service, attr);
                 MqttRpc rpc = new MqttRpc();
-                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithObject("request/math/device/execute", JSON.toJSONString(ctlParams));
+                rpc.requestWithObject("request/math/device/execute", JSON.toJSONString(ctlParams));
             } catch (Exception exception) {
                 if (!isDestroyed()) {
                     runOnUiThread(() -> ToastTool.showToast(this, getString(R.string.request_network_error)));

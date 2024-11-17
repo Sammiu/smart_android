@@ -12,13 +12,15 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:layout_marginEnd="10dp"
+        android:gravity="bottom"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:paddingStart="5dp"
             android:paddingTop="10dp"
             android:paddingEnd="0dp"
@@ -26,6 +28,14 @@
             android:textColor="@color/black_333"
             android:textSize="@dimen/text_x_large_size"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btn_menu"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/background_pressed_button"
+            android:src="@mipmap/menu" />
     </LinearLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout

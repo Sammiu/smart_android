@@ -4,12 +4,14 @@ import android.util.Log;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
+import com.sammiu.smart.model.PageLogDataResult;
 
 import org.eclipse.paho.mqttv5.client.MqttAsyncClient;
 import org.eclipse.paho.mqttv5.common.MqttException;
 import org.eclipse.paho.mqttv5.common.MqttMessage;
 import org.eclipse.paho.mqttv5.common.packet.MqttProperties;
 
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -103,6 +105,12 @@ public class MqttRpc {
     public <T> MqttRpcResponse<T> requestWithObject(String topic, String message) throws Exception {
         String response = request(topic, message);
         return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>() {
+        });
+    }
+
+    public <T> MqttRpcResponse<T> requestWithObject(String topic, String message, Class<T> clazz) throws Exception {
+        String response = request(topic, message);
+        return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>(clazz) {
         });
     }
 

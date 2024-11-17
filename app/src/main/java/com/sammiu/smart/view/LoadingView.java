@@ -78,4 +78,9 @@ public class LoadingView extends View {
     public void stop() {
         run = false;
     }
+
+    public void stopAndHide() {
+        stop();
+        this.setVisibility(GONE);
+    }
 }

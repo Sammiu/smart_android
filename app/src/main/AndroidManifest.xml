@@ -32,17 +32,18 @@
 
         <activity
             android:name=".activity.SmartCtrlFanActivity"
-            android:theme="@style/Theme.Dally"
             android:windowSoftInputMode="adjustPan" />
 
         <activity
             android:name=".activity.SCtrlTelevisionActivity"
-            android:theme="@style/Theme.Dally"
             android:windowSoftInputMode="adjustPan" />
 
         <activity
             android:name=".activity.SCtrlSetTopBoxActivity"
-            android:theme="@style/Theme.Dally"
+            android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:name=".activity.SceneExecLogActivity"
             android:windowSoftInputMode="adjustPan" />
 
     </application>
