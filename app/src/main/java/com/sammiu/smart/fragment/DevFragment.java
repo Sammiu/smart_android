@@ -23,6 +23,7 @@ import com.sammiu.smart.activity.SCtrlAirConditionerActivity;
 import com.sammiu.smart.activity.SCtrlSetTopBoxActivity;
 import com.sammiu.smart.activity.SCtrlTelevisionActivity;
 import com.sammiu.smart.activity.SmartCtrlFanActivity;
+import com.sammiu.smart.activity.SmartPanelActivity;
 import com.sammiu.smart.adapter.DeviceListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
@@ -75,12 +76,16 @@ public class DevFragment extends Fragment {
         deviceListAdapter.setOnClickListener(new DeviceListAdapter.OnClickListener() {
             @Override
             public void onClickCardItem(DeviceModel item, int position) {
-                Class<?> clz = getTargetActivityClz(item.getCategoryKey());
-                Intent intent = new Intent(requireContext(), clz);
-                intent.putExtra("id", item.getId());
-                intent.putExtra("title", item.getName());
-                intent.putExtra("specs", JSON.toJSONString(item.getSpecs()));
-                startActivity(intent);
+                try {
+                    Class<?> clz = getTargetActivityClz(item.getCategoryKey());
+                    Intent intent = new Intent(requireContext(), clz);
+                    intent.putExtra("id", item.getId());
+                    intent.putExtra("title", item.getName());
+                    intent.putExtra("specs", JSON.toJSONString(item.getSpecs()));
+                    startActivity(intent);
+                } catch (ClassNotFoundException notFoundException) {
+                    Log.e(TAG, Objects.requireNonNull(notFoundException.getMessage()));
+                }
             }
         });
     }
@@ -111,7 +116,7 @@ public class DevFragment extends Fragment {
         });
     }
 
-    private Class<?> getTargetActivityClz(String categoryKey) {
+    private Class<?> getTargetActivityClz(String categoryKey) throws ClassNotFoundException {
         switch (categoryKey) {
             case Constants.SMART_AIR_CONDITIONER:
                 return SCtrlAirConditionerActivity.class;
@@ -121,8 +126,10 @@ public class DevFragment extends Fragment {
                 return SCtrlSetTopBoxActivity.class;
             case Constants.SMART_FAN:
                 return SmartCtrlFanActivity.class;
+            case Constants.SMART_PANEL:
+                return SmartPanelActivity.class;
             default:
-                return BaseActivity.class;
+                throw new ClassNotFoundException("Can not found activity class.");
         }
     }
 

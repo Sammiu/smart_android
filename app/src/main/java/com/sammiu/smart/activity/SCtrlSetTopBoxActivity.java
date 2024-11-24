@@ -12,16 +12,13 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.TypeReference;
 import com.sammiu.smart.R;
 import com.sammiu.smart.client.MqttRpc;
-import com.sammiu.smart.client.MqttRpcResponse;
 import com.sammiu.smart.constants.Constants;
-import com.sammiu.smart.model.DeviceModel;
 import com.sammiu.smart.model.SmartHomeCtlParams;
 import com.sammiu.smart.utils.MapUtil;
 import com.sammiu.smart.utils.ToastTool;
 import com.sammiu.smart.view.ControlPadView;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 

@@ -3,7 +3,6 @@ package com.sammiu.smart.activity;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
-import android.util.Pair;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.Window;
@@ -16,9 +15,6 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.sammiu.smart.R;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 public class ToolBarBaseActivity extends BaseActivity {

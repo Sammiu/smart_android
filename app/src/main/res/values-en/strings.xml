@@ -59,4 +59,20 @@
     <string name="auto_execute_success">自动-执行成功</string>
     <string name="auto_execute_failure">自动-执行失败</string>
     <string name="manual_execute_failure">手动-执行失败</string>
+    <string name="button_record">按键记录</string>
+    <string name="more_button_record"><![CDATA[更多>]]></string>
+    <string name="yesterday">昨天</string>
+    <string name="today">今日</string>
+    <string name="the_day_before_yesterday">前天</string>
+    <string name="monday">星期一</string>
+    <string name="tuesday">星期二</string>
+    <string name="wednesday">星期三</string>
+    <string name="thursday">星期四</string>
+    <string name="friday">星期五</string>
+    <string name="saturday">星期六</string>
+    <string name="sunday">星期日</string>
+    <string name="executed">执行了</string>
+    <string name="trigger_target_key">按键(%s)</string>
+    <string name="all_key_log">全部记录</string>
+    <string name="all_loaded">已加载全部</string>
 </resources>

@@ -1,23 +1,25 @@
 package com.sammiu.smart.model;
 
-public class LogItem {
-    public static final int TYPE_DATE = 0;
-    public static final int TYPE_DATA = 1;
+public class LogItem<T> {
 
     private int itemType;
     private String date;
-    private SceneExecLogModel data;
+    private T data;
 
     public LogItem() {
     }
 
-    public LogItem(String date) {
-        this.itemType = TYPE_DATE;
+    public LogItem(int itemType) {
+        this.itemType = itemType;
+    }
+
+    public LogItem(int itemType, String date) {
+        this.itemType = itemType;
         this.date = date;
     }
 
-    public LogItem(SceneExecLogModel data) {
-        this.itemType = TYPE_DATA;
+    public LogItem(int itemType, T data) {
+        this.itemType = itemType;
         this.data = data;
     }
 
@@ -29,7 +31,7 @@ public class LogItem {
         return date;
     }
 
-    public SceneExecLogModel getData() {
+    public T getData() {
         return data;
     }
 }

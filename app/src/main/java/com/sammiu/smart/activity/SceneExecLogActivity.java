@@ -2,7 +2,6 @@ package com.sammiu.smart.activity;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -22,7 +21,7 @@ import com.sammiu.smart.R;
 import com.sammiu.smart.adapter.SceneExecLogListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
-import com.sammiu.smart.model.PageLogDataResult;
+import com.sammiu.smart.model.ExecutionLogPageModel;
 import com.sammiu.smart.utils.ToastTool;
 import com.sammiu.smart.view.LoadingView;
 import com.scwang.smart.refresh.layout.SmartRefreshLayout;
@@ -32,7 +31,7 @@ import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
+import java.util.function.Consumer;
 
 public class SceneExecLogActivity extends ToolBarBaseActivity {
 
@@ -43,11 +42,11 @@ public class SceneExecLogActivity extends ToolBarBaseActivity {
     private BottomSheetDialog bottomSheetDialog;
     private LoadingView loadingView;
 
-    private final int pageSize = 20;
-    private int lastId = 0;
-    private int mYear = 0;
-    private int mMonth = 0;
-    private int mDay = 0;
+    private final int pageSize = 2;
+    private int lastId;
+    private int mYear;
+    private int mMonth;
+    private int mDay;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -60,7 +59,7 @@ public class SceneExecLogActivity extends ToolBarBaseActivity {
         bindView();
         initSwipeRefreshLayout();
         loadingView.start();
-        loadExecuteLogsAsync();
+        reloadExecLog();
     }
 
     private void bindView() {
@@ -92,6 +91,21 @@ public class SceneExecLogActivity extends ToolBarBaseActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    private void reloadExecLog() {
+        loadExecuteLogAsync(result -> {
+            loadingView.stopAndHide();
+            if (result.isSuccess()) {
+                ExecutionLogPageModel logDataResult = result.getData();
+                adapter.setDataSource(logDataResult.getData(), logDataResult.isNoMoreData());
+                lastId = logDataResult.getNextLastId();
+                swipeRefreshLayout.setNoMoreData(logDataResult.isNoMoreData());
+            }
+        }, () -> {
+            loadingView.stopAndHide();
+            ToastTool.showToast(this, getString(R.string.request_network_error));
+        });
+    }
+
     private void showDatePicker() {
         if (bottomSheetDialog == null) {
             bottomSheetDialog = new BottomSheetDialog(this);
@@ -99,17 +113,17 @@ public class SceneExecLogActivity extends ToolBarBaseActivity {
             bottomSheetDialog.setContentView(view);
 
             DatePicker datePicker = view.findViewById(R.id.datePicker);
-            datePicker.updateDate(mYear, mMonth, mDay);
             datePicker.setOnDateChangedListener(new DatePicker.OnDateChangedListener() {
                 @Override
                 public void onDateChanged(DatePicker view, int year, int monthOfYear, int dayOfMonth) {
+                    lastId = 0;
                     mYear = year;
-                    mMonth = monthOfYear;
+                    mMonth = monthOfYear + 1;
                     mDay = dayOfMonth;
                     bottomSheetDialog.hide();
-                    adapter.setDataSource(null);
+                    adapter.setDataSource(null, false);
                     loadingView.start();
-                    loadExecuteLogsAsync();
+                    reloadExecLog();
                 }
             });
             hideDateHeader(datePicker);
@@ -138,82 +152,53 @@ public class SceneExecLogActivity extends ToolBarBaseActivity {
                 mMonth = 0;
                 mDay = 0;
                 lastId = 0;
-                loadExecuteLogsAsync();
+                loadExecuteLogAsync(result -> {
+                    if (result.isSuccess()) {
+                        ExecutionLogPageModel logDataResult = result.getData();
+                        swipeRefreshLayout.finishRefresh(500, true, logDataResult.isNoMoreData());
+                        adapter.setDataSource(logDataResult.getData(), logDataResult.isNoMoreData());
+                        lastId = logDataResult.getNextLastId();
+                    } else {
+                        swipeRefreshLayout.finishLoadMore(false);
+                    }
+                }, () -> {
+                    swipeRefreshLayout.finishLoadMore(false);
+                    ToastTool.showToast(SceneExecLogActivity.this, getString(R.string.request_network_error));
+                });
             }
         });
         swipeRefreshLayout.setOnLoadMoreListener(new OnLoadMoreListener() {
             @Override
             public void onLoadMore(@NonNull RefreshLayout refreshLayout) {
-                loadMoreExecLogsAsync();
+                loadExecuteLogAsync(result -> {
+                    if (result.isSuccess()) {
+                        ExecutionLogPageModel logDataResult = result.getData();
+                        swipeRefreshLayout.finishLoadMore(500, true, logDataResult.isNoMoreData());
+                        adapter.appendData(logDataResult.getData(), logDataResult.isNoMoreData());
+                        lastId = logDataResult.getNextLastId();
+                    } else {
+                        swipeRefreshLayout.finishLoadMore(false);
+                    }
+                }, () -> {
+                    ToastTool.showToast(SceneExecLogActivity.this, getString(R.string.request_network_error));
+                    swipeRefreshLayout.finishLoadMore(false);
+                });
             }
         });
     }
 
-    private void loadExecuteLogsAsync() {
+
+    private void loadExecuteLogAsync(Consumer<MqttRpcResponse<ExecutionLogPageModel>> onRpcComplete, Runnable onRpcFailure) {
         new Thread(() -> {
             try {
-                MqttRpcResponse<PageLogDataResult> result = createMqttRpc();
-                PageLogDataResult logDataResult = result.getData();
-                runOnUiThread(() -> {
-                    loadingView.stopAndHide();
-                    if (result.isSuccess()) {
-                        if (lastId == 0) {
-                            adapter.setDataSource(logDataResult.getData());
-                        } else {
-                            adapter.appendData(logDataResult.getData());
-                        }
-                        lastId = logDataResult.getNextLastId();
-                    } else {
-                        ToastTool.showToast(this, result.getMessage());
-                    }
-                    swipeRefreshLayout.finishRefresh();
-                    swipeRefreshLayout.setNoMoreData(!logDataResult.getHasMore());
-                });
-            } catch (Exception exception) {
-                Log.e(TAG, Objects.requireNonNull(exception.getMessage()));
-                runOnUiThread(() -> {
-                    loadingView.stopAndHide();
-                    ToastTool.showToast(this, getString(R.string.request_network_error));
-                    swipeRefreshLayout.finishRefresh();
-                });
+                MqttRpc rpc = new MqttRpc();
+                String topic = "request/math/scene/execute/logs";
+                MqttRpcResponse<ExecutionLogPageModel> result = rpc.requestWithObject(topic, JSON.toJSONString(getRequestParams()), ExecutionLogPageModel.class);
+                runOnUiThread(() -> onRpcComplete.accept(result));
+            } catch (Exception ignore) {
+                runOnUiThread(onRpcFailure);
             }
         }).start();
-    }
-
-    private void loadMoreExecLogsAsync() {
-        new Thread(() -> {
-            try {
-                MqttRpcResponse<PageLogDataResult> result = createMqttRpc();
-                PageLogDataResult logDataResult = result.getData();
-                runOnUiThread(() -> {
-                    if (result.isSuccess()) {
-                        adapter.appendData(logDataResult.getData());
-                        lastId = logDataResult.getNextLastId();
-                        if (logDataResult.getHasMore())
-                            swipeRefreshLayout.finishLoadMore(true);
-                        else {
-                            swipeRefreshLayout.finishLoadMoreWithNoMoreData();
-                        }
-                    } else {
-                        ToastTool.showToast(this, result.getMessage());
-                        swipeRefreshLayout.finishLoadMore(true);
-                    }
-                });
-            } catch (Exception exception) {
-                Log.e(TAG, Objects.requireNonNull(exception.getMessage()));
-                runOnUiThread(() -> {
-                    ToastTool.showToast(this, getString(R.string.request_network_error));
-                    swipeRefreshLayout.finishLoadMore();
-                });
-            }
-        }).start();
-    }
-
-    private MqttRpcResponse<PageLogDataResult> createMqttRpc() throws Exception {
-        MqttRpc rpc = new MqttRpc();
-        Map<String, Object> requestParams = getRequestParams();
-        String topic = "request/math/scene/execute/logs";
-        return rpc.requestWithObject(topic, JSON.toJSONString(requestParams), PageLogDataResult.class);
     }
 
     private Map<String, Object> getRequestParams() {

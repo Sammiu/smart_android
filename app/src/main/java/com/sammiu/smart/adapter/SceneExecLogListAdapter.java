@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.sammiu.smart.R;
 import com.sammiu.smart.constants.SceneConstant;
 import com.sammiu.smart.model.LogItem;
+import com.sammiu.smart.model.PanelKeyLogModel;
 import com.sammiu.smart.model.SceneExecLogModel;
 
 import java.time.LocalDateTime;
@@ -26,7 +27,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
-    private final List<LogItem> dataSource;
+    private final int VIEW_TYPE_DATE = 1;
+    private final int VIEW_TYPE_DATA = 2;
+    private final int VIEW_TYPE_NO_MORE = 3;
+
+    private final List<LogItem<SceneExecLogModel>> dataSource;
     private final Set<String> dateSet;
     private final Map<String, Integer> icons;
 
@@ -36,11 +41,13 @@ public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.V
 
     private final Context context;
 
+    private boolean noMoreData;
+
     public SceneExecLogListAdapter(Context context) {
         this(context, new ArrayList<>());
     }
 
-    public SceneExecLogListAdapter(Context context, List<LogItem> dataSource) {
+    public SceneExecLogListAdapter(Context context, List<LogItem<SceneExecLogModel>> dataSource) {
         this.context = context;
         this.dataSource = dataSource;
         this.dateSet = new HashSet<>();
@@ -50,18 +57,25 @@ public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.V
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        if (viewType == LogItem.TYPE_DATE) {
+        if (viewType == VIEW_TYPE_DATE) {
             View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.exec_log_date_item, parent, false);
             return new GroupTitleViewHolder(itemView);
+        } else if (viewType == VIEW_TYPE_NO_MORE) {
+            View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.no_more_data_list_item, parent, false);
+            return new ExecLogViewHolder(itemView);
         } else {
-            View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.exec_log_list_item, parent, false);
+            View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.exec_log_data_item, parent, false);
             return new ExecLogViewHolder(itemView);
         }
     }
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
-        LogItem logItem = dataSource.get(position);
+        if (noMoreData && position == dataSource.size()) {
+            return;
+        }
+
+        LogItem<SceneExecLogModel> logItem = dataSource.get(position);
         if (holder instanceof GroupTitleViewHolder) {
             GroupTitleViewHolder viewHolder = (GroupTitleViewHolder) holder;
             viewHolder.txtDate.setText(logItem.getDate());
@@ -85,31 +99,43 @@ public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.V
 
     @Override
     public int getItemCount() {
-        if (dataSource == null) {
-            return 0;
-        }
-        return dataSource.size();
+        return dataSource.size() + (noMoreData ? 1 : 0);
     }
 
     @Override
     public int getItemViewType(int position) {
-        LogItem item = dataSource.get(position);
-        return item.getItemType();
+        if (noMoreData && position == (dataSource.size())) {
+            return VIEW_TYPE_NO_MORE;
+        }
+        return dataSource.get(position).getItemType();
     }
 
-    public void setDataSource(List<SceneExecLogModel> data) {
+    public void setDataSource(List<SceneExecLogModel> data, boolean noMoreData) {
+        this.noMoreData = noMoreData;
+        setDataSource(data);
+    }
+
+    private void setDataSource(List<SceneExecLogModel> data) {
         dateSet.clear();
         dataSource.clear();
-        AtomicInteger itemCount = handleGroupLogsAndReturnItemCount(data);
+        handleGroupLogsAndReturnItemCount(data);
         notifyDataSetChanged();
     }
 
-    public void appendData(List<SceneExecLogModel> data) {
+    public void appendData(List<SceneExecLogModel> data, boolean noMoreData) {
+        this.noMoreData = noMoreData;
+        appendData(data);
+    }
+
+    private void appendData(List<SceneExecLogModel> data) {
         if (data == null) {
             return;
         }
-        int startPosition = dataSource == null || dataSource.isEmpty() ? 0 : dataSource.size() - 1;
+        int startPosition = dataSource.isEmpty() ? 0 : dataSource.size();
         AtomicInteger itemCount = handleGroupLogsAndReturnItemCount(data);
+        if (startPosition > 0) {
+            notifyItemChanged(startPosition - 1);
+        }
         notifyItemRangeInserted(startPosition, itemCount.get());
     }
 
@@ -122,12 +148,12 @@ public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.V
         data.forEach(log -> {
             String date = getDate(log.getDateTime());
             if (dateSet.contains(date)) {
-                dataSource.add(new LogItem(log));
+                dataSource.add(new LogItem<>(VIEW_TYPE_DATA, log));
                 itemCount.getAndIncrement();
             } else {
                 dateSet.add(date);
-                dataSource.add(new LogItem(date));
-                dataSource.add(new LogItem(log));
+                dataSource.add(new LogItem<>(VIEW_TYPE_DATE, date));
+                dataSource.add(new LogItem<>(VIEW_TYPE_DATA, log));
                 itemCount.addAndGet(2);
             }
         });
@@ -166,6 +192,13 @@ public class SceneExecLogListAdapter extends RecyclerView.Adapter<RecyclerView.V
             iconView = itemView.findViewById(R.id.icon_view);
             txtName = itemView.findViewById(R.id.txt_name);
             txtSubName = itemView.findViewById(R.id.txt_subtitle);
+        }
+    }
+
+    private static class NoMoreDataViewHolder extends RecyclerView.ViewHolder {
+
+        public NoMoreDataViewHolder(@NonNull View itemView) {
+            super(itemView);
         }
     }
 }

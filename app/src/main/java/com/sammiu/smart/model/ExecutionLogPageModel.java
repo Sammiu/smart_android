@@ -3,8 +3,8 @@ package com.sammiu.smart.model;
 
 import java.util.List;
 
-public class PageLogDataResult {
-    private boolean hasMore;
+public class ExecutionLogPageModel {
+    private boolean noMoreData;
     private int nextLastId;
     private List<SceneExecLogModel> data;
 
@@ -24,11 +24,11 @@ public class PageLogDataResult {
         this.nextLastId = nextLastId;
     }
 
-    public boolean getHasMore() {
-        return hasMore;
+    public boolean isNoMoreData() {
+        return noMoreData;
     }
 
-    public void setHasMore(boolean hasMore) {
-        this.hasMore = hasMore;
+    public void setNoMoreData(boolean noMoreData) {
+        this.noMoreData = noMoreData;
     }
 }

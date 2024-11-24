@@ -46,6 +46,14 @@
             android:name=".activity.SceneExecLogActivity"
             android:windowSoftInputMode="adjustPan" />
 
+        <activity
+            android:name=".activity.SmartPanelActivity"
+            android:windowSoftInputMode="adjustPan" />
+
+        <activity
+            android:name=".activity.PanKeyLogActivity"
+            android:windowSoftInputMode="adjustPan" />
+
     </application>
 
 </manifest>

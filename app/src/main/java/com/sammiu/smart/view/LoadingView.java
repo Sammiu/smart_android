@@ -70,6 +70,9 @@ public class LoadingView extends View {
 
     public void start() {
         if (!run) {
+            if (getVisibility() == GONE) {
+                setVisibility(VISIBLE);
+            }
             postInvalidateDelayed(50);
             run = true;
         }

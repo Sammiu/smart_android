@@ -7,9 +7,6 @@ import android.view.WindowManager;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.constraintlayout.widget.ConstraintLayout;
-
-import com.sammiu.smart.R;
 
 public class BaseActivity extends AppCompatActivity {
 
@@ -54,16 +51,4 @@ public class BaseActivity extends AppCompatActivity {
             decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         }
     }
-
-    protected void adjustFullScreenPaddingTop(int resId) {
-        ConstraintLayout view = findViewById(resId);
-        view.post(new Runnable() {
-            @Override
-            public void run() {
-                int statusBarHeight = view.getRootWindowInsets().getSystemWindowInsetTop();
-                view.setPadding(view.getPaddingLeft(), statusBarHeight, view.getPaddingRight(), view.getPaddingBottom());
-            }
-        });
-    }
-
 }
