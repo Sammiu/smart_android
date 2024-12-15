@@ -58,15 +58,15 @@ public class SmartCtrlFanActivity extends SCtrlBaseActivity {
     private void onClick(View view) {
         int viewId = view.getId();
 
-        if (viewId == R.id.btn_power) {
+        if (viewId == R.id.btn_airflow) {
             ctlDeviceAsync("type", "on");
-        } else if (viewId == R.id.btn_signal_source) {
+        } else if (viewId == R.id.btn_on_speed) {
             ctlDeviceAsync("switch", "on");
-        } else if (viewId == R.id.btn_setting) {
+        } else if (viewId == R.id.btn_idle) {
             ctlDeviceAsync("switch", "off");
-        } else if (viewId == R.id.btn_return) {
+        } else if (viewId == R.id.btn_timer) {
             ctlDeviceAsync("timer", "on");
-        } else if (viewId == R.id.btn_home) {
+        } else if (viewId == R.id.btn_shake) {
             ctlDeviceAsync("shake", "on");
         }
     }

@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -61,7 +62,7 @@ public class DeviceListAdapter extends RecyclerView.Adapter<DeviceListAdapter.Vi
         DeviceModel item = dataSource.get(position);
         int iconRes = DeviceIconManager.getIconForDeviceType(item.getCategoryKey());
         holder.txtName.setText(item.getName());
-        holder.txtSName.setText(item.getName());
+        holder.txtSName.setText(TextUtils.isEmpty(item.getsName()) ? context.getString(R.string.unbound) : item.getsName());
         holder.iconView.setImageResource(iconRes);
         holder.itemView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -94,6 +95,13 @@ public class DeviceListAdapter extends RecyclerView.Adapter<DeviceListAdapter.Vi
     public void updateDataSource(List<DeviceModel> data) {
         this.dataSource = data;
         notifyDataSetChanged();
+    }
+
+    public void clear() {
+        if (this.dataSource != null) {
+            this.dataSource.clear();
+            notifyItemRangeRemoved(0, this.dataSource.size());
+        }
     }
 
     // 实现缩小和恢复的动画效果

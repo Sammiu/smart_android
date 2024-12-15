@@ -23,7 +23,7 @@ import java.util.concurrent.TimeoutException;
 public class MqttRpc {
 
     private static final String TAG = MqttRpc.class.getSimpleName();
-    private static final long TIMEOUT_S = 15; // 超时时间
+    private static final long TIMEOUT_S = 10; // 超时时间
     private static String RESPONSE_TOPIC = null;
 
     private static final Map<String, CompletableFuture<String>> futures = new HashMap<>();
@@ -46,13 +46,15 @@ public class MqttRpc {
             RESPONSE_TOPIC = generateResponseTopic(clientId);
             client.subscribe(RESPONSE_TOPIC, 1);
 
+            Log.i(TAG, "MQTT subscribe rpc topic");
+
         } catch (Exception exception) {
             Log.e(TAG, String.valueOf(exception));
         }
     }
 
     public static void unsubscribe() {
-        MqttAsyncClient client = Mqtt.getIns().getAsyncClient();
+        MqttAsyncClient client = Mqtt.getIns().getAsyncClientImmediate();
         if (client.isConnected()) {
             String topic = generateResponseTopic(client.getClientId());
             try {
@@ -63,8 +65,14 @@ public class MqttRpc {
         }
     }
 
-    public String request(String topic, String message) throws Exception {
-        MqttAsyncClient client = Mqtt.getIns().getAsyncClient();
+
+    public String request(String topic, String message, boolean immediate) throws Exception {
+        MqttAsyncClient client;
+        if (immediate) {
+            client = Mqtt.getIns().getAsyncClientImmediate();
+        } else {
+            client = Mqtt.getIns().getAsyncClient();
+        }
 
         MqttMessage pubMsg = new MqttMessage();
         pubMsg.setQos(1);
@@ -97,27 +105,52 @@ public class MqttRpc {
     }
 
     public <T> MqttRpcResponse<T> requestWithObject(String topic) throws Exception {
-        return requestWithObject(topic, "");
+        return requestWithObject(topic, "", true);
+    }
+
+    public <T> MqttRpcResponse<T> requestWithObject(String topic, boolean immediate) throws Exception {
+        return requestWithObject(topic, "", immediate);
     }
 
     public <T> MqttRpcResponse<T> requestWithObject(String topic, String message) throws Exception {
-        String response = request(topic, message);
+        String response = request(topic, message, true);
+        return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>() {
+        });
+    }
+
+
+    public <T> MqttRpcResponse<T> requestWithObject(String topic, String message, boolean immediate) throws Exception {
+        String response = request(topic, message, immediate);
         return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>() {
         });
     }
 
     public <T> MqttRpcResponse<T> requestWithObject(String topic, String message, Class<T> clazz) throws Exception {
-        String response = request(topic, message);
+        String response = request(topic, message, true);
+        return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>(clazz) {
+        });
+    }
+
+    public <T> MqttRpcResponse<T> requestWithObject(String topic, String message, boolean immediate, Class<T> clazz) throws Exception {
+        String response = request(topic, message, immediate);
         return JSON.parseObject(response, new TypeReference<MqttRpcResponse<T>>(clazz) {
         });
     }
 
     public <T> MqttRpcResponse<List<T>> requestWithArray(String topic, Class<T> clazz) throws Exception {
-        return requestWithArray(topic, "", clazz);
+        return requestWithArray(topic, "", true, clazz);
+    }
+
+    public <T> MqttRpcResponse<List<T>> requestWithArray(String topic, boolean immediate, Class<T> clazz) throws Exception {
+        return requestWithArray(topic, "", immediate, clazz);
     }
 
     public <T> MqttRpcResponse<List<T>> requestWithArray(String topic, String message, Class<T> clazz) throws Exception {
-        String response = request(topic, message);
+        return requestWithArray(topic, message, true, clazz);
+    }
+
+    public <T> MqttRpcResponse<List<T>> requestWithArray(String topic, String message, boolean immediate, Class<T> clazz) throws Exception {
+        String response = request(topic, message, immediate);
 
         // 构建具体的 List<T> 类型引用
         return JSON.parseObject(response, new TypeReference<MqttRpcResponse<List<T>>>(clazz) {

@@ -132,21 +132,21 @@
                     android:id="@+id/btn_volume_minus"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="90dp"
-                    android:layout_height="30dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/selector_volume_minus"
                     android:text="@string/btn_volume_minus"
                     android:textColor="@color/black_666"
-                    android:textSize="@dimen/text_l_small_size" />
+                    android:textSize="@dimen/text_small_size" />
 
                 <Button
                     android:id="@+id/btn_volume_plus"
                     style="?android:attr/borderlessButtonStyle"
                     android:layout_width="90dp"
-                    android:layout_height="30dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/selector_volume_plus"
                     android:text="@string/btn_volume_plus"
                     android:textColor="@color/black_666"
-                    android:textSize="@dimen/text_l_small_size" />
+                    android:textSize="@dimen/text_small_size" />
 
             </LinearLayout>
 

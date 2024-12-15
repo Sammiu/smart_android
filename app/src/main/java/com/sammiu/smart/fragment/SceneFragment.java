@@ -34,6 +34,7 @@ import com.sammiu.smart.adapter.SceneListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
 import com.sammiu.smart.model.SceneModel;
+import com.sammiu.smart.utils.NetworkUtil;
 import com.sammiu.smart.utils.ToastTool;
 import com.sammiu.smart.view.LoadingView;
 import com.scwang.smart.refresh.layout.SmartRefreshLayout;
@@ -48,6 +49,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 public class SceneFragment extends Fragment {
 
@@ -58,9 +60,9 @@ public class SceneFragment extends Fragment {
     private final int SORT_RECENTLY_EXECUTED = 3;
 
     private int sortType = SORT_DEFAULT;
-    private boolean firstLoad = true;
     private View mRootView;
     private View mToolBar;
+    private View mNetworkTips;
     private Button btnCancel;
     private Button btnFilter;
     private EditText editTextSearch;
@@ -70,8 +72,10 @@ public class SceneFragment extends Fragment {
     private SmartRefreshLayout swipeRefreshLayout;
     private List<Button> sortItems;
     private List<SceneModel> scenes;
-    private SceneListAdapter sceneListAdapter;
+    private SceneListAdapter adapter;
     private Thread loadThread;
+
+    private boolean loaded;
 
     @Nullable
     @Override
@@ -82,8 +86,6 @@ public class SceneFragment extends Fragment {
         initSwipeRefreshLayout();
         initRecyclerView();
         adjustFullScreenPaddingTop();
-        loadDataAsync();
-
         return mRootView;
     }
 
@@ -92,6 +94,7 @@ public class SceneFragment extends Fragment {
         mRootView.findViewById(R.id.search_icon).setOnClickListener(this::onclick);
         mRootView.findViewById(R.id.btn_sort).setOnClickListener(this::onclick);
         mToolBar = mRootView.findViewById(R.id.toolbar);
+        mNetworkTips = mRootView.findViewById(R.id.network_tips);
         btnCancel = mRootView.findViewById(R.id.btn_cancel);
         btnCancel.setOnClickListener(this::onclick);
         btnFilter = mRootView.findViewById(R.id.btn_filter);
@@ -140,10 +143,10 @@ public class SceneFragment extends Fragment {
 
                 String text = s.toString();
                 if (TextUtils.isEmpty(text)) {
-                    sceneListAdapter.updateDataSource(scenes);
+                    adapter.updateDataSource(scenes);
                 } else {
                     List<SceneModel> result = sceneFilter(text);
-                    sceneListAdapter.updateDataSource(result);
+                    adapter.updateDataSource(result);
                 }
             }
         });
@@ -159,7 +162,13 @@ public class SceneFragment extends Fragment {
         swipeRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(@NonNull RefreshLayout refreshLayout) {
-                loadDataAsync();
+                loadDataAsync(result -> {
+                    swipeRefreshLayout.finishRefresh(result.isSuccess());
+                    if (result.isSuccess()) {
+                        scenes = result.getData();
+                        onLoadDataSuccess();
+                    }
+                }, () -> swipeRefreshLayout.finishRefresh(false));
             }
         });
     }
@@ -172,19 +181,27 @@ public class SceneFragment extends Fragment {
         recyclerView.setLayoutManager(layoutManager);
 
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) btnCancel.getLayoutParams();
-        sceneListAdapter = new SceneListAdapter(getContext(), params.getMarginEnd(), scenes);
-        sceneListAdapter.setItemListener(new SceneListAdapter.OnListItemListener() {
+        adapter = new SceneListAdapter(getContext(), params.getMarginEnd(), scenes);
+        adapter.setItemListener(new SceneListAdapter.OnListItemListener() {
             @Override
             public void onItemClick(SceneModel item) {
-                executeSceneAsync(item.getId());
+                if (NetworkUtil.isWifiAvailable(requireContext())) {
+                    executeSceneAsync(item.getId());
+                } else {
+                    ToastTool.showToast(requireContext(), R.string.network_no_connected);
+                }
             }
 
             @Override
             public void onToggleStatus(SceneModel item, SwitchCompat switchCompat, CompoundButton.OnCheckedChangeListener listener) {
-                toggleStatusAsync(item, switchCompat, listener);
+                if (NetworkUtil.isWifiAvailable(requireContext())) {
+                    toggleStatusAsync(item, switchCompat, listener);
+                } else {
+                    ToastTool.showToast(requireContext(), R.string.network_no_connected);
+                }
             }
         });
-        recyclerView.setAdapter(sceneListAdapter);
+        recyclerView.setAdapter(adapter);
     }
 
     private void adjustFullScreenPaddingTop() {
@@ -232,32 +249,31 @@ public class SceneFragment extends Fragment {
         sceneSortPopupWindow.showAsDropDown(anchor, (int) (anchorWidth - contentWidth), 20);
     }
 
-    private void loadDataAsync() {
+    private void onLoadDataSuccess() {
+        sort(sortType, scenes);
+        adapter.updateDataSource(scenes);
+        mRootView.findViewById(R.id.search_container).setVisibility(View.VISIBLE);
+        mToolBar.setVisibility(View.VISIBLE);
+        mNetworkTips.setVisibility(View.GONE);
+        updateSceneCount();
+        loaded = true;
+    }
+
+    private void updateSceneCount() {
+        btnFilter.setText(getString(R.string.scene_all_count, scenes == null ? 0 : scenes.size()));
+    }
+
+    private void loadDataAsync(Consumer<MqttRpcResponse<List<SceneModel>>> onRpcComplete, Runnable onRpcFailure) {
         loadThread = new Thread(new Runnable() {
             @Override
             public void run() {
                 MqttRpc rpc = new MqttRpc();
                 try {
-                    MqttRpcResponse<List<SceneModel>> result = rpc.requestWithArray("request/math/scene/list", SceneModel.class);
-                    if (result.isSuccess()) {
-                        requireActivity().runOnUiThread(() -> {
-                            scenes = result.getData();
-                            sort(sortType, scenes);
-                            sceneListAdapter.updateDataSource(scenes);
-                            btnFilter.setText(getString(R.string.scene_all_count, scenes == null ? 0 : scenes.size()));
-                        });
-                    } else {
-                        showToastOnUiThread(result.getMessage());
-                    }
+                    MqttRpcResponse<List<SceneModel>> result = rpc.requestWithArray("request/math/scene/list", false, SceneModel.class);
+                    requireActivity().runOnUiThread(() -> onRpcComplete.accept(result));
                 } catch (Exception exception) {
-                    showToastOnUiThread(R.string.request_network_error);
+                    requireActivity().runOnUiThread(onRpcFailure);
                     Log.e(TAG, Objects.requireNonNull(exception.getMessage()));
-                }
-                if (firstLoad) {
-                    firstLoad = false;
-                    finishFirstLoad();
-                } else {
-                    swipeRefreshLayout.finishRefresh(500, true, false);
                 }
             }
         });
@@ -313,17 +329,6 @@ public class SceneFragment extends Fragment {
         }
     }
 
-    private void finishFirstLoad() {
-        if (isAdded()) {
-            getActivity().runOnUiThread(() -> {
-                loadingView.stopAndHide();
-                mRootView.findViewById(R.id.search_container).setVisibility(View.VISIBLE);
-                mToolBar.setVisibility(View.VISIBLE);
-                swipeRefreshLayout.setVisibility(View.VISIBLE);
-            });
-        }
-    }
-
     private void showToastOnUiThread(int resId) {
         showToastOnUiThread(getString(resId));
     }
@@ -347,7 +352,7 @@ public class SceneFragment extends Fragment {
             sortType = SORT_RECENTLY_EXECUTED;
         }
         sort(sortType, scenes);
-        sceneListAdapter.updateDataSource(scenes);
+        adapter.updateDataSource(scenes);
     }
 
     private void onclick(View view) {
@@ -364,7 +369,11 @@ public class SceneFragment extends Fragment {
         } else if (sourceId == R.id.overlay_view && sceneSortPopupWindow != null) {
             sceneSortPopupWindow.dismiss();
         } else if (sourceId == R.id.btn_menu) {
-            startActivity(new Intent(getContext(), SceneExecLogActivity.class));
+            if (NetworkUtil.isWifiAvailable(requireContext())) {
+                startActivity(new Intent(getContext(), SceneExecLogActivity.class));
+            } else {
+                ToastTool.showToast(requireContext(), R.string.network_no_connected);
+            }
         }
     }
 
@@ -422,6 +431,29 @@ public class SceneFragment extends Fragment {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+
+        Context context = requireContext();
+        if (NetworkUtil.isWifiAvailable(context)) {
+            loadDataAsync(result -> {
+                loadingView.stopAndHide();
+                if (result.isSuccess()) {
+                    scenes = result.getData();
+                    onLoadDataSuccess();
+                }
+            }, loadingView::stopAndHide);
+        } else {
+            loadingView.stopAndHide();
+            if (loaded) {
+                ToastTool.showToast(context, R.string.network_no_connected);
+            } else {
+                mNetworkTips.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
 
@@ -432,13 +464,6 @@ public class SceneFragment extends Fragment {
         InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
         if (view != null && imm != null) {
             imm.showSoftInput(view, 0);
-        }
-    }
-
-    public static void hideSoftInput(Context context, View view) {
-        InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-        if (view != null && imm != null) {
-            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
     }
 }

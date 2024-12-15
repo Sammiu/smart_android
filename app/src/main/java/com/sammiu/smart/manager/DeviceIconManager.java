@@ -13,6 +13,7 @@ public class DeviceIconManager {
     static {
         deviceIconMap.put(Constants.SMART_AIR_CONDITIONER, R.mipmap.smart_air_conditioner);
         deviceIconMap.put(Constants.SMART_FAN, R.mipmap.smart_fan);
+        deviceIconMap.put(Constants.SMART_GATEWAY, R.mipmap.smart_gateway);
         deviceIconMap.put(Constants.SMART_LIGHT, R.mipmap.smart_light);
         deviceIconMap.put(Constants.SMART_PANEL, R.mipmap.smart_panel);
         deviceIconMap.put(Constants.SMART_SET_TOP_BOX, R.mipmap.smart_set_top_box);

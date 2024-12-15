@@ -11,6 +11,8 @@ public class DeviceModel {
     private String sName;
     private String name;
     private int protocol;
+    private String serialNumber;
+    private boolean isLocalDevice;
     private Map<String, Map<String, String>> specs;
     private String mac;
     private String createTime;
@@ -77,6 +79,22 @@ public class DeviceModel {
 
     public void setProtocol(int protocol) {
         this.protocol = protocol;
+    }
+
+    public String getSerialNumber() {
+        return serialNumber;
+    }
+
+    public boolean isLocalDevice() {
+        return isLocalDevice;
+    }
+
+    public void setLocalDevice(boolean localDevice) {
+        isLocalDevice = localDevice;
+    }
+
+    public void setSerialNumber(String serialNumber) {
+        this.serialNumber = serialNumber;
     }
 
     public Map<String, Map<String, String>> getSpecs() {

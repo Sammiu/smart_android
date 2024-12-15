@@ -22,11 +22,11 @@
     </style>
 
     <style name="RemoteCtrlButton">
-        <item name="android:layout_width">38dp</item>
-        <item name="android:layout_height">38dp</item>
+        <item name="android:layout_width">50dp</item>
+        <item name="android:layout_height">50dp</item>
         <item name="android:background">@drawable/selector_remote_ctrl</item>
         <item name="android:textColor">@color/black_666</item>
-        <item name="android:textSize">@dimen/text_l_small_size</item>
+        <item name="android:textSize">@dimen/text_small_size</item>
         <item name="android:stateListAnimator">@null</item>
     </style>
 </resources>

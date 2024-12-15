@@ -8,4 +8,7 @@ public class Constants {
     public static final String SMART_PANEL = "panel";
     public static final String SMART_SET_TOP_BOX = "set_top_box";
     public static final String SMART_TELEVISION = "television";
+    public static final String SMART_GATEWAY = "gateway";
+
+    public static final String SMART_HOME_PAIRING_EVENT = "pair_devices";
 }

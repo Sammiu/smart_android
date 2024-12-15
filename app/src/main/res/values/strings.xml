@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">smart</string>
+    <string name="app_name">小棚智家</string>
     <string name="item_tab_device">设备</string>
     <string name="item_tab_scene">场景</string>
     <string name="item_tab_profile">我的</string>
@@ -74,4 +74,10 @@
     <string name="trigger_target_key">按键(%s)</string>
     <string name="all_key_log">全部记录</string>
     <string name="all_loaded">已加载全部</string>
+    <string name="network_no_connected">网路未连接</string>
+    <string name="setting_network">设置网络</string>
+    <string name="smart_home_name">小鹏智家</string>
+    <string name="about">关于</string>
+    <string name="gateway">网关</string>
+    <string name="unbound">未绑定</string>
 </resources>

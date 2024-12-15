@@ -2,6 +2,8 @@ package com.sammiu.smart.fragment;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.TypeReference;
 import com.google.android.flexbox.FlexDirection;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.android.flexbox.JustifyContent;
@@ -28,14 +31,22 @@ import com.sammiu.smart.adapter.DeviceListAdapter;
 import com.sammiu.smart.client.MqttRpc;
 import com.sammiu.smart.client.MqttRpcResponse;
 import com.sammiu.smart.constants.Constants;
+import com.sammiu.smart.manager.NetworkManager;
+import com.sammiu.smart.manager.UDPManager;
 import com.sammiu.smart.model.DeviceModel;
+import com.sammiu.smart.model.PairDeviceModel;
+import com.sammiu.smart.model.SmartHomeEvent;
+import com.sammiu.smart.utils.NetworkUtil;
 import com.sammiu.smart.utils.ToastTool;
 import com.scwang.smart.refresh.layout.SmartRefreshLayout;
 import com.scwang.smart.refresh.layout.api.RefreshLayout;
 import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class DevFragment extends Fragment {
 
@@ -43,9 +54,14 @@ public class DevFragment extends Fragment {
     private View mRootView;
     private RecyclerView recyclerView;
     private SmartRefreshLayout swipeRefreshLayout;
-    private List<DeviceModel> devices;
+    private View networkTips;
 
+    private List<DeviceModel> localDevices;
     private DeviceListAdapter deviceListAdapter;
+
+    private boolean foundGateway;
+
+    private Handler mainHandler;
 
     @Nullable
     @Override
@@ -55,11 +71,21 @@ public class DevFragment extends Fragment {
         initRecyclerView();
         adjustFullScreenPaddingTop();
         initSwipeRefreshLayout();
-        loadDeviceAsync();
+        mainHandler = new Handler(Looper.getMainLooper());
         return mRootView;
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+
+        NetworkManager.getIns().registerCallback(this::onWifiCapabilityChanged);
+    }
+
     private void initView() {
+        localDevices = new ArrayList<>();
+
+        networkTips = mRootView.findViewById(R.id.network_tips);
         swipeRefreshLayout = mRootView.findViewById(R.id.swipeRefreshLayout);
     }
 
@@ -71,7 +97,7 @@ public class DevFragment extends Fragment {
         recyclerView.setLayoutManager(layoutManager);
 
         ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) recyclerView.getLayoutParams();
-        deviceListAdapter = new DeviceListAdapter(getContext(), params.getMarginEnd(), devices);
+        deviceListAdapter = new DeviceListAdapter(getContext(), params.getMarginEnd(), null);
         recyclerView.setAdapter(deviceListAdapter);
         deviceListAdapter.setOnClickListener(new DeviceListAdapter.OnClickListener() {
             @Override
@@ -111,7 +137,11 @@ public class DevFragment extends Fragment {
         swipeRefreshLayout.setOnRefreshListener(new OnRefreshListener() {
             @Override
             public void onRefresh(@NonNull RefreshLayout refreshLayout) {
-                loadDeviceAsync();
+                if (NetworkUtil.isWifiAvailable(requireContext()) && foundGateway) {
+                    loadDeviceAsync(false);
+                } else {
+                    swipeRefreshLayout.finishRefresh(false);
+                }
             }
         });
     }
@@ -133,27 +163,48 @@ public class DevFragment extends Fragment {
         }
     }
 
-    private void loadDeviceAsync() {
+    private void pushLocalDevice(String serialNumber, String categoryKey) {
+        for (DeviceModel currentDev : localDevices) {
+            if (currentDev.isLocalDevice() && Objects.equals(serialNumber, currentDev.getSerialNumber())) {
+                return;
+            }
+        }
+        foundGateway = true;
+        DeviceModel device = new DeviceModel();
+        device.setLocalDevice(true);
+        device.setSerialNumber(serialNumber);
+        device.setName(getString(R.string.gateway));
+        device.setCategoryKey(categoryKey);
+        localDevices.add(device);
+        deviceListAdapter.updateDataSource(localDevices);
+        loadDeviceAsync(true);
+    }
+
+    public static List<DeviceModel> mergeLists(List<DeviceModel> localDevices, List<DeviceModel> subDevices) {
+        return Stream.concat(
+                Objects.nonNull(localDevices) ? localDevices.stream() : Stream.empty(),
+                Objects.nonNull(subDevices) ? subDevices.stream() : Stream.empty()
+        ).collect(Collectors.toList());
+    }
+
+    private void loadDeviceAsync(boolean immediate) {
         new Thread(() -> {
             try {
                 MqttRpc rpc = new MqttRpc();
-                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithArray("request/math/device/list", DeviceModel.class);
+                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithArray("request/math/device/list", immediate, DeviceModel.class);
                 if (isAdded()) {
-                    requireActivity().runOnUiThread(() -> {
+                    mainHandler.post(() -> {
                         if (result.isSuccess()) {
                             swipeRefreshLayout.finishRefresh(500, true, false);
-                            devices = result.getData();
+                            List<DeviceModel> devices = mergeLists(localDevices, result.getData());
                             deviceListAdapter.updateDataSource(devices);
                         } else {
                             swipeRefreshLayout.finishRefresh(500, false, false);
-                            ToastTool.showToast(getContext(), result.getMessage());
                         }
                     });
                 }
             } catch (Exception exception) {
                 if (isAdded()) {
-                    String errMsg = getString(R.string.request_network_error);
-                    requireActivity().runOnUiThread(() -> ToastTool.showToast(getContext(), errMsg));
                     swipeRefreshLayout.finishRefresh(500, false, false);
                 }
                 Log.e(TAG, Objects.requireNonNull(exception.getMessage()));
@@ -161,13 +212,46 @@ public class DevFragment extends Fragment {
         }).start();
     }
 
-    private void showToastOnUiThread(int resId) {
-        showToastOnUiThread(getString(resId));
+    public void onReceiveMessage(SmartHomeEvent<PairDeviceModel> event) {
+        PairDeviceModel pairDevice = event.getDataPayload();
+        if (Constants.SMART_HOME_PAIRING_EVENT.equals(event.getType()) && pairDevice != null) {
+            mainHandler.post(() -> pushLocalDevice(pairDevice.getDeviceId(), pairDevice.getCategory()));
+        }
     }
 
-    private void showToastOnUiThread(String message) {
-        if (isAdded()) {
-            requireActivity().runOnUiThread(() -> ToastTool.showToast(getContext(), message));
+    private void onWifiCapabilityChanged(boolean hasCapability) {
+        if (hasCapability) {
+            mainHandler.post(() -> networkTips.setVisibility(View.GONE));
+            if (foundGateway) {
+                loadDeviceAsync(false);
+            }
+        } else {
+            mainHandler.post(() -> {
+                deviceListAdapter.clear();
+                networkTips.setVisibility(View.VISIBLE);
+            });
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        if (NetworkUtil.isWifiAvailable(requireContext())) {
+            networkTips.setVisibility(View.GONE);
+            if (foundGateway) {
+                loadDeviceAsync(false);
+            }
+        } else {
+            deviceListAdapter.clear();
+            networkTips.setVisibility(View.VISIBLE);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        NetworkManager.getIns().unregisterCallback(this::onWifiCapabilityChanged);
     }
 }
