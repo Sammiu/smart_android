@@ -134,6 +134,7 @@ public class MainActivity extends BaseActivity {
             String message = JSON.toJSONString(pairEvent);
             try {
                 while (true) {
+                    runOnUiThread(() -> Log.i(TAG, message));
                     UDPManager.getIns().sendUdpBroadcast(message);
                     Thread.sleep(4000);
                 }
@@ -148,13 +149,13 @@ public class MainActivity extends BaseActivity {
         });
         PairDeviceModel pairDevice = event.getDataPayload();
         if (Constants.SMART_HOME_PAIRING_EVENT.equals(event.getType()) && pairDevice != null) {
-            if (Constants.SMART_GATEWAY.equals(pairDevice.getCategory()) && !Objects.equals(mqttHostAddress, hostAddress)) {
+            if (Constants.SMART_GATEWAY.equals(pairDevice.getCategory())) {
                 mqttHostAddress = hostAddress;
                 Mqtt.getIns().tryConnectMQTT(hostAddress);
                 fragments.forEach(fragment -> {
                     if (fragment instanceof DevFragment) {
                         DevFragment devFragment = (DevFragment) fragment;
-                        devFragment.onReceiveMessage(event);
+                        devFragment.onReceiveMessage(event, hostAddress);
                     }
                 });
             }

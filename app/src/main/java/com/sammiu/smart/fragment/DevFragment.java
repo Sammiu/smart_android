@@ -26,6 +26,7 @@ import com.sammiu.smart.activity.SCtrlAirConditionerActivity;
 import com.sammiu.smart.activity.SCtrlSetTopBoxActivity;
 import com.sammiu.smart.activity.SCtrlTelevisionActivity;
 import com.sammiu.smart.activity.SmartCtrlFanActivity;
+import com.sammiu.smart.activity.SmartGatewayActivity;
 import com.sammiu.smart.activity.SmartPanelActivity;
 import com.sammiu.smart.adapter.DeviceListAdapter;
 import com.sammiu.smart.client.MqttRpc;
@@ -35,6 +36,7 @@ import com.sammiu.smart.manager.NetworkManager;
 import com.sammiu.smart.manager.UDPManager;
 import com.sammiu.smart.model.DeviceModel;
 import com.sammiu.smart.model.PairDeviceModel;
+import com.sammiu.smart.model.PanelKeyLogPageModel;
 import com.sammiu.smart.model.SmartHomeEvent;
 import com.sammiu.smart.utils.NetworkUtil;
 import com.sammiu.smart.utils.ToastTool;
@@ -45,6 +47,7 @@ import com.scwang.smart.refresh.layout.listener.OnRefreshListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -60,8 +63,8 @@ public class DevFragment extends Fragment {
     private DeviceListAdapter deviceListAdapter;
 
     private boolean foundGateway;
-
     private Handler mainHandler;
+    private Thread loadThread;
 
     @Nullable
     @Override
@@ -103,12 +106,21 @@ public class DevFragment extends Fragment {
             @Override
             public void onClickCardItem(DeviceModel item, int position) {
                 try {
-                    Class<?> clz = getTargetActivityClz(item.getCategoryKey());
-                    Intent intent = new Intent(requireContext(), clz);
-                    intent.putExtra("id", item.getId());
-                    intent.putExtra("title", item.getName());
-                    intent.putExtra("specs", JSON.toJSONString(item.getSpecs()));
-                    startActivity(intent);
+                    if (Constants.SMART_GATEWAY.equals(item.getCategoryKey())) {
+                        Intent intent = new Intent(requireContext(), SmartGatewayActivity.class);
+                        intent.putExtra("title", item.getName());
+                        intent.putExtra("serialNumber", item.getSerialNumber());
+                        intent.putExtra("ipaddress", item.getIpaddress());
+                        intent.putExtra("version", item.getVersion());
+                        startActivity(intent);
+                    } else {
+                        Class<?> clz = getTargetActivityClz(item.getCategoryKey());
+                        Intent intent = new Intent(requireContext(), clz);
+                        intent.putExtra("id", item.getId());
+                        intent.putExtra("title", item.getName());
+                        intent.putExtra("specs", JSON.toJSONString(item.getSpecs()));
+                        startActivity(intent);
+                    }
                 } catch (ClassNotFoundException notFoundException) {
                     Log.e(TAG, Objects.requireNonNull(notFoundException.getMessage()));
                 }
@@ -138,7 +150,7 @@ public class DevFragment extends Fragment {
             @Override
             public void onRefresh(@NonNull RefreshLayout refreshLayout) {
                 if (NetworkUtil.isWifiAvailable(requireContext()) && foundGateway) {
-                    loadDeviceAsync(false);
+                    loadDeviceAsync();
                 } else {
                     swipeRefreshLayout.finishRefresh(false);
                 }
@@ -163,7 +175,7 @@ public class DevFragment extends Fragment {
         }
     }
 
-    private void pushLocalDevice(String serialNumber, String categoryKey) {
+    private void pushLocalDevice(String serialNumber, String categoryKey, String ipaddress, int version) {
         for (DeviceModel currentDev : localDevices) {
             if (currentDev.isLocalDevice() && Objects.equals(serialNumber, currentDev.getSerialNumber())) {
                 return;
@@ -175,9 +187,11 @@ public class DevFragment extends Fragment {
         device.setSerialNumber(serialNumber);
         device.setName(getString(R.string.gateway));
         device.setCategoryKey(categoryKey);
+        device.setIpaddress(ipaddress);
+        device.setVersion(version);
         localDevices.add(device);
         deviceListAdapter.updateDataSource(localDevices);
-        loadDeviceAsync(true);
+        tryLoadDevice();
     }
 
     public static List<DeviceModel> mergeLists(List<DeviceModel> localDevices, List<DeviceModel> subDevices) {
@@ -187,11 +201,23 @@ public class DevFragment extends Fragment {
         ).collect(Collectors.toList());
     }
 
-    private void loadDeviceAsync(boolean immediate) {
-        new Thread(() -> {
+    private void tryLoadDevice() {
+        loadDeviceAsync(this::tryLoadDevice);
+    }
+
+    private void loadDeviceAsync() {
+        loadDeviceAsync(() -> {
+        });
+    }
+
+    private void loadDeviceAsync(Runnable onRpcFailure) {
+        if (loadThread != null && !loadThread.isInterrupted()) {
+            loadThread.interrupt();
+        }
+        loadThread = new Thread(() -> {
             try {
                 MqttRpc rpc = new MqttRpc();
-                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithArray("request/math/device/list", immediate, DeviceModel.class);
+                MqttRpcResponse<List<DeviceModel>> result = rpc.requestWithArray("request/math/device/list", false, DeviceModel.class);
                 if (isAdded()) {
                     mainHandler.post(() -> {
                         if (result.isSuccess()) {
@@ -199,6 +225,7 @@ public class DevFragment extends Fragment {
                             List<DeviceModel> devices = mergeLists(localDevices, result.getData());
                             deviceListAdapter.updateDataSource(devices);
                         } else {
+                            onRpcFailure.run();
                             swipeRefreshLayout.finishRefresh(500, false, false);
                         }
                     });
@@ -206,16 +233,18 @@ public class DevFragment extends Fragment {
             } catch (Exception exception) {
                 if (isAdded()) {
                     swipeRefreshLayout.finishRefresh(500, false, false);
+                    onRpcFailure.run();
                 }
                 Log.e(TAG, Objects.requireNonNull(exception.getMessage()));
             }
-        }).start();
+        });
+        loadThread.start();
     }
 
-    public void onReceiveMessage(SmartHomeEvent<PairDeviceModel> event) {
+    public void onReceiveMessage(SmartHomeEvent<PairDeviceModel> event, String ipaddress) {
         PairDeviceModel pairDevice = event.getDataPayload();
         if (Constants.SMART_HOME_PAIRING_EVENT.equals(event.getType()) && pairDevice != null) {
-            mainHandler.post(() -> pushLocalDevice(pairDevice.getDeviceId(), pairDevice.getCategory()));
+            mainHandler.post(() -> pushLocalDevice(pairDevice.getDeviceId(), pairDevice.getCategory(), ipaddress, pairDevice.getVersion()));
         }
     }
 
@@ -223,10 +252,11 @@ public class DevFragment extends Fragment {
         if (hasCapability) {
             mainHandler.post(() -> networkTips.setVisibility(View.GONE));
             if (foundGateway) {
-                loadDeviceAsync(false);
+                loadDeviceAsync();
             }
         } else {
             mainHandler.post(() -> {
+                localDevices.clear();
                 deviceListAdapter.clear();
                 networkTips.setVisibility(View.VISIBLE);
             });
@@ -240,7 +270,7 @@ public class DevFragment extends Fragment {
         if (NetworkUtil.isWifiAvailable(requireContext())) {
             networkTips.setVisibility(View.GONE);
             if (foundGateway) {
-                loadDeviceAsync(false);
+                loadDeviceAsync();
             }
         } else {
             deviceListAdapter.clear();

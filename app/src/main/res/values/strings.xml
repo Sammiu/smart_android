@@ -80,4 +80,7 @@
     <string name="about">关于</string>
     <string name="gateway">网关</string>
     <string name="unbound">未绑定</string>
+    <string name="device_serial_number">设备序列号</string>
+    <string name="ipaddress">IP地址</string>
+    <string name="version">版本</string>
 </resources>

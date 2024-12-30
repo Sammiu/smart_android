@@ -16,6 +16,8 @@ public class DeviceModel {
     private Map<String, Map<String, String>> specs;
     private String mac;
     private String createTime;
+    private String ipaddress;
+    private int version;
 
     public int getId() {
         return id;
@@ -119,5 +121,21 @@ public class DeviceModel {
 
     public void setCreateTime(String createTime) {
         this.createTime = createTime;
+    }
+
+    public String getIpaddress() {
+        return ipaddress;
+    }
+
+    public void setIpaddress(String ipaddress) {
+        this.ipaddress = ipaddress;
+    }
+
+    public int getVersion() {
+        return version;
+    }
+
+    public void setVersion(int version) {
+        this.version = version;
     }
 }
